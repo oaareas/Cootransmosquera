@@ -1,0 +1,15 @@
+# Ignorar todo wp-content excepto el tema y plugin propios de Cootransmosquera
+*
+!.gitignore
+!README.md
+!plugins/
+!plugins/cootransmosquera-core/
+!plugins/cootransmosquera-core/**
+!themes/
+!themes/cootrans-child/
+!themes/cootrans-child/**
+
+# Archivos del sistema y temporales
+.DS_Store
+Thumbs.db
+*.log
