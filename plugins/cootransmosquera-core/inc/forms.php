@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'init', function () {
+function cm_registrar_solicitudes() {
 	register_post_type( 'cm_solicitud', array(
 		'labels'          => array(
 			'name'          => 'Solicitudes',
@@ -24,7 +24,8 @@ add_action( 'init', function () {
 		'capabilities'    => array( 'create_posts' => 'do_not_allow' ),
 		'map_meta_cap'    => true,
 	) );
-} );
+}
+add_action( 'init', 'cm_registrar_solicitudes' );
 
 function cm_form_tipos() {
 	return array(

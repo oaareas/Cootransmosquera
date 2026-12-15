@@ -17,13 +17,21 @@ require CM_DIR . '/inc/bloques.php';
 require CM_DIR . '/inc/login.php';
 require CM_DIR . '/inc/installer.php';
 
-/* Respaldo seguro si el plugin Cootransmosquera Core aún no está activado. */
-if ( ! defined( 'CM_CORE_VERSION' ) ) {
-	add_action( 'admin_notices', function () {
-		if ( current_user_can( 'activate_plugins' ) ) {
-			echo '<div class="notice notice-warning"><p><strong>Tema Cootransmosquera:</strong> activa el plugin <strong>Cootransmosquera Core</strong> en <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">Plugins</a> para habilitar rutas, formularios, solicitudes y ajustes del sitio.</p></div>';
-		}
-	} );
+/* Aviso y respaldo seguro si el plugin Cootransmosquera Core aún no está activado. */
+add_action( 'admin_notices', function () {
+	if ( ! defined( 'CM_CORE_VERSION' ) && current_user_can( 'activate_plugins' ) ) {
+		echo '<div class="notice notice-warning"><p><strong>Tema Cootransmosquera:</strong> activa el plugin <strong>Cootransmosquera Core</strong> en <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">Plugins</a> para habilitar rutas, formularios, solicitudes y ajustes del sitio.</p></div>';
+	}
+} );
+
+/**
+ * Se registra solo en frontend/login si el plugin no se cargó,
+ * evitando colisiones cuando WordPress activa el plugin dentro de wp-admin.
+ */
+function cm_cargar_respaldos() {
+	if ( defined( 'CM_CORE_VERSION' ) ) {
+		return;
+	}
 	if ( ! function_exists( 'cm_opt' ) ) {
 		function cm_opt( $k ) { return ''; }
 	}
@@ -56,3 +64,5 @@ if ( ! defined( 'CM_CORE_VERSION' ) ) {
 		function cm_icon( $name, $class = '' ) { return ''; }
 	}
 }
+add_action( 'wp', 'cm_cargar_respaldos', 1 );
+add_action( 'login_init', 'cm_cargar_respaldos', 1 );

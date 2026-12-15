@@ -87,7 +87,9 @@ require_once CM_CORE_DIR . 'inc/login-oauth.php';
 
 register_activation_hook( __FILE__, function () {
 	delete_option( 'cm_roles_version' );
-	do_action( 'init' );
+	cm_registrar_roles();
+	cm_registrar_rutas();
+	cm_registrar_solicitudes();
 	flush_rewrite_rules();
 } );
 

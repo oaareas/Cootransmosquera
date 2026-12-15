@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'init', function () {
+function cm_registrar_rutas() {
 	register_post_type( 'cm_ruta', array(
 		'labels'       => array(
 			'name'          => 'Rutas',
@@ -37,7 +37,8 @@ add_action( 'init', function () {
 		'show_in_rest'      => true,
 		'rewrite'           => array( 'slug' => 'servicio' ),
 	) );
-} );
+}
+add_action( 'init', 'cm_registrar_rutas' );
 
 function cm_ruta_campos() {
 	return array(

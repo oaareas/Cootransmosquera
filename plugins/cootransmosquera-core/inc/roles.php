@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'CM_ROLES_VERSION', '1' );
 
-add_action( 'init', function () {
+function cm_registrar_roles() {
 	if ( CM_ROLES_VERSION === get_option( 'cm_roles_version' ) ) {
 		return;
 	}
@@ -29,7 +29,8 @@ add_action( 'init', function () {
 		}
 	}
 	update_option( 'cm_roles_version', CM_ROLES_VERSION );
-}, 5 );
+}
+add_action( 'init', 'cm_registrar_roles', 5 );
 
 function cm_es_consulta( $user = null ) {
 	$user = $user ? $user : wp_get_current_user();
