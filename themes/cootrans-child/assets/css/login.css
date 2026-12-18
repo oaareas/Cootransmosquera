@@ -70,8 +70,7 @@ body.login.cm-login {
 .cm-login #nav, .cm-login #backtoblog { text-align: center; padding: 0; margin-top: 16px; }
 .cm-login #nav a, .cm-login #backtoblog a { color: var(--g); font-weight: 600; }
 .cm-login #nav a:hover, .cm-login #backtoblog a:hover { color: var(--g2); }
-.cm-login .privacy-policy-page-link { text-align: center; }
-.cm-login .language-switcher { margin-bottom: 30px; }
+.cm-login .privacy-policy-page-link, .cm-login .language-switcher { display: none; }
 
 @media (max-width: 900px) {
 	body.login.cm-login { padding-left: 0; }

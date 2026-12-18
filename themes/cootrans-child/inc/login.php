@@ -78,3 +78,9 @@ add_filter( 'gettext', function ( $t, $orig, $dom ) {
 	}
 	return $t;
 }, 10, 3 );
+
+/* Ocultar selector de idioma y enlace de política de privacidad en la pantalla de acceso. */
+add_filter( 'login_display_language_dropdown', '__return_false' );
+add_filter( 'the_privacy_policy_link', function ( $link ) {
+	return did_action( 'login_init' ) ? '' : $link;
+} );
