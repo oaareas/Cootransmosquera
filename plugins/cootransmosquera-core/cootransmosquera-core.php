@@ -96,3 +96,17 @@ register_activation_hook( __FILE__, function () {
 register_deactivation_hook( __FILE__, function () {
 	flush_rewrite_rules();
 } );
+
+/* Evita banners promocionales y sugerencias de plugins de terceros en el escritorio. */
+add_filter( 'elementor/core/admin/notices', '__return_empty_array', 99 );
+add_action( 'admin_notices', function () {
+	if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->admin ) ) {
+		$notices = \Elementor\Plugin::$instance->admin->get_component( 'admin-notices' );
+		if ( $notices ) {
+			remove_action( 'admin_notices', array( $notices, 'admin_notices' ), 20 );
+		}
+	}
+}, 1 );
+add_action( 'admin_enqueue_scripts', function () {
+	wp_dequeue_script( 'media-hints' );
+}, 99 );

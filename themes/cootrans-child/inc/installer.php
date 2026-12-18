@@ -619,6 +619,7 @@ function cm_install( $forzar = false ) {
 	$pend = '<p><strong>Contenido pendiente:</strong> copia aquí el texto vigente de esta política, tal como está publicado en cootransmosquera.com.</p>';
 	$ids['politica-de-privacidad'] = cm_upsert_simple( 'politica-de-privacidad', 'Política de privacidad', $pend );
 	$ids['politica-tratamiento-datos-personales'] = cm_upsert_simple( 'politica-tratamiento-datos-personales', 'Política de tratamiento de datos personales', $pend );
+	$ids['declaracion-de-accesibilidad'] = cm_upsert_simple( 'declaracion-de-accesibilidad', 'Declaración de accesibilidad', cm_contenido_accesibilidad() );
 	update_option( 'wp_page_for_privacy_policy', $ids['politica-de-privacidad'] );
 
 	/* 6. Lectura */
@@ -630,7 +631,7 @@ function cm_install( $forzar = false ) {
 	$locs = get_theme_mod( 'nav_menu_locations', array() );
 	$locs['cm-principal'] = cm_menu( 'Principal', array( 'rutas', 'servicios', 'app-movil', 'nosotros', 'contactanos' ), $ids );
 	$locs['cm-empresa']   = cm_menu( 'Pie · Nuestra empresa', array( 'nosotros', 'servicios', 'rutas', 'trabaja-con-nosotros', 'pqrs', 'blog' ), $ids );
-	$locs['cm-legal']     = cm_menu( 'Pie · Legal', array( 'politica-de-privacidad', 'politica-tratamiento-datos-personales' ), $ids );
+	$locs['cm-legal']     = cm_menu( 'Pie · Legal', array( 'politica-de-privacidad', 'politica-tratamiento-datos-personales', 'declaracion-de-accesibilidad' ), $ids );
 	set_theme_mod( 'nav_menu_locations', $locs );
 
 	/* 8. Elementor: kit global con la marca */
@@ -670,7 +671,74 @@ function cm_install( $forzar = false ) {
 
 	flush_rewrite_rules( false );
 	update_option( 'cm_instalado', CM_INSTALL_VERSION );
+	update_option( 'cm_accesibilidad_instalada', '1' );
 	update_option( 'cm_install_log', get_option( 'cm_install_log' ) . "\nFin: " . current_time( 'mysql' ), false );
+}
+
+/** Crea la página de Declaración de accesibilidad en sitios ya instalados sin tocar las demás páginas. */
+add_action( 'admin_init', 'cm_maybe_ensure_accesibilidad' );
+function cm_maybe_ensure_accesibilidad() {
+	if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) || '1' === get_option( 'cm_accesibilidad_instalada' ) ) {
+		return;
+	}
+	$page_id = cm_upsert_simple( 'declaracion-de-accesibilidad', 'Declaración de accesibilidad', cm_contenido_accesibilidad() );
+	if ( $page_id && ! is_wp_error( $page_id ) ) {
+		update_post_meta( $page_id, '_cm_desc', 'Declaración de accesibilidad web de Cootransmosquera Ltda.: compromiso con WCAG 2.1 AA, navegación por teclado y canales de atención.' );
+		$locs = get_theme_mod( 'nav_menu_locations', array() );
+		$mid  = ! empty( $locs['cm-legal'] ) ? (int) $locs['cm-legal'] : 0;
+		if ( ! $mid ) {
+			$menu = wp_get_nav_menu_object( 'Pie · Legal' );
+			$mid  = $menu ? (int) $menu->term_id : 0;
+		}
+		if ( $mid ) {
+			$items  = wp_get_nav_menu_items( $mid );
+			$existe = false;
+			foreach ( (array) $items as $it ) {
+				if ( (int) $it->object_id === (int) $page_id ) {
+					$existe = true;
+					break;
+				}
+			}
+			if ( ! $existe ) {
+				wp_update_nav_menu_item( $mid, 0, array(
+					'menu-item-object-id' => $page_id,
+					'menu-item-object'    => 'page',
+					'menu-item-type'      => 'post_type',
+					'menu-item-status'    => 'publish',
+				) );
+			}
+		}
+	}
+	update_option( 'cm_accesibilidad_instalada', '1' );
+}
+
+function cm_contenido_accesibilidad() {
+	$pqrs = esc_url( home_url( '/pqrs/' ) );
+	return <<<HTML
+<p>En <strong>[cm_dato campo="nombre"]</strong> trabajamos para garantizar que nuestro sitio web sea accesible para todas las personas, independientemente de sus capacidades físicas, sensoriales o tecnológicas.</p>
+
+<h2>Compromiso y estándar de referencia</h2>
+<p>Este sitio web ha sido desarrollado tomando como referencia las pautas de accesibilidad para el contenido web <strong>WCAG 2.1 nivel AA</strong> y los lineamientos colombianos aplicables a la accesibilidad digital.</p>
+
+<h2>Medidas implementadas</h2>
+<ul>
+	<li><strong>Navegación por teclado:</strong> acceso directo mediante enlace <em>«Saltar al contenido»</em>, menú navegable sin ratón y foco visible de alto contraste en enlaces, botones y formularios.</li>
+	<li><strong>Estructura semántica y lectores de pantalla:</strong> uso ordenado de encabezados, etiquetas descriptivas en campos de formulario, roles ARIA en alertas y mensajes de estado.</li>
+	<li><strong>Contraste y legibilidad:</strong> combinación tipográfica legible y contraste adecuado entre texto y fondo en botones, formularios y letreros de rutas.</li>
+	<li><strong>Diseño adaptable y movimiento reducido:</strong> adaptación a teléfonos, tabletas y computadores, respetando la preferencia del sistema para reducir animaciones (<code>prefers-reduced-motion</code>).</li>
+</ul>
+
+<h2>¿Encontraste alguna barrera de accesibilidad?</h2>
+<p>Si tienes dificultades para acceder a algún contenido, consultar una ruta o radicar una solicitud, puedes comunicarte con nosotros a través de los siguientes canales:</p>
+<ul>
+	<li><strong>Formulario en línea (PQRSF):</strong> <a href="{$pqrs}">Radicar solicitud en línea</a></li>
+	<li><strong>Correo electrónico:</strong> [cm_dato campo="email"]</li>
+	<li><strong>Teléfono fijo:</strong> [cm_dato campo="tel1"] · <strong>Celular / WhatsApp:</strong> [cm_dato campo="cel1"]</li>
+	<li><strong>Atención presencial:</strong> [cm_dato campo="direccion"], [cm_dato campo="ciudad"] ([cm_dato campo="horario_dias"], [cm_dato campo="horario_horas"])</li>
+</ul>
+
+<p><em>Última actualización: diciembre de 2026.</em></p>
+HTML;
 }
 
 function cm_upsert_page( $slug, $title, $data, $desc, $forzar ) {
